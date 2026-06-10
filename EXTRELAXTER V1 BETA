@@ -1,0 +1,677 @@
+-- SERVICES
+local UIS = game:GetService("UserInputService")
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local Camera = workspace.CurrentCamera
+local Drawing = loadstring(game:HttpGet("https://raw.githubusercontent.com/AvastM/DrawingLib/main/Drawing.lua"))()
+
+-- VARIÁVEIS PRINCIPAIS
+local Cores = {
+    {Nome = "Verde", Cor = Color3.fromRGB(0, 255, 0)},
+    {Nome = "Azul Claro", Cor = Color3.fromRGB(0, 255, 255)},
+    {Nome = "Azul Escuro", Cor = Color3.fromRGB(0, 0, 255)},
+    {Nome = "Vermelho", Cor = Color3.fromRGB(255, 0, 0)},
+    {Nome = "Amarelo", Cor = Color3.fromRGB(255, 255, 0)},
+    {Nome = "Rosa", Cor = Color3.fromRGB(255, 0, 255)},
+    {Nome = "Transparente Escuro", Cor = Color3.fromRGB(10, 10, 10)}, -- Nova cor
+    {Nome = "Arco-Iris", Cor = "ArcoIris"}
+}
+
+-- SISTEMA DE IDIOMAS
+local Idiomas = {
+    ["Português"] = {
+        titulo = "KASSIANO HUB BETA V1",
+        aimbot = "AIMBOT",
+        esp = "ESP",
+        localplayer = "JOGADOR LOCAL",
+        informacoes = "INFORMAÇÕES",
+        ativar = "ATIVAR AIMBOT",
+        desativar = "DESATIVAR AIMBOT",
+        tamanho_fov = "TAMANHO DO FOV: ",
+        potencia = "POTÊNCIA DO AIMBOT: ",
+        mudar_cor = "MUDAR COR - ",
+        nome_esp = "ATIVAR NAME",
+        traco_esp = "ATIVAR TRACER",
+        caixa_esp = "ATIVAR BOX",
+        velocidade = "VELOCIDADE: ",
+        pulo = "FORÇA PULO: ",
+        normal_vel = "VOLTAR VELOCIDADE NORMAL",
+        normal_pulo = "VOLTAR PULO NORMAL",
+        criador = "CRIADOR: kassiano232310",
+        copiar_discord = "COPIAR DISCORD",
+        copiado = "LINK COPIADO!",
+        mudar_cor_menu = "MUDAR COR DO MENU - ",
+        mudar_idioma = "MUDAR IDIOMA: "
+    },
+    ["Español"] = {
+        titulo = "KASSIANO HUB BETA V1",
+        aimbot = "AIMBOT",
+        esp = "ESP",
+        localplayer = "JUGADOR LOCAL",
+        informacoes = "INFORMACIÓN",
+        ativar = "ACTIVAR AIMBOT",
+        desativar = "DESACTIVAR AIMBOT",
+        tamanho_fov = "TAMAÑO DEL FOV: ",
+        potencia = "POTENCIA DEL AIMBOT: ",
+        mudar_cor = "CAMBIAR COLOR - ",
+        nome_esp = "ACTIVAR NOMBRE",
+        traco_esp = "ACTIVAR TRAZOS",
+        caixa_esp = "ACTIVAR CAJA",
+        velocidade = "VELOCIDAD: ",
+        pulo = "FUERZA DE SALTO: ",
+        normal_vel = "VELOCIDAD POR DEFECTO",
+        normal_pulo = "SALTO POR DEFECTO",
+        criador = "CREADOR: kassiano232310",
+        copiar_discord = "COPIAR DISCORD",
+        copiado = "ENLACE COPIADO!",
+        mudar_cor_menu = "CAMBIAR COLOR DEL MENÚ - ",
+        mudar_idioma = "CAMBIAR IDIOMA: "
+    },
+    ["English"] = {
+        titulo = "KASSIANO HUB BETA V1",
+        aimbot = "AIMBOT",
+        esp = "ESP",
+        localplayer = "LOCAL PLAYER",
+        informacoes = "INFORMATION",
+        ativar = "ENABLE AIMBOT",
+        desativar = "DISABLE AIMBOT",
+        tamanho_fov = "FOV SIZE: ",
+        potencia = "AIMBOT STRENGTH: ",
+        mudar_cor = "CHANGE COLOR - ",
+        nome_esp = "ENABLE NAME",
+        traco_esp = "ENABLE TRACER",
+        caixa_esp = "ENABLE BOX",
+        velocidade = "SPEED: ",
+        pulo = "JUMP POWER: ",
+        normal_vel = "RESET SPEED",
+        normal_pulo = "RESET JUMP",
+        criador = "CREATOR: kassiano232310",
+        copiar_discord = "COPY DISCORD",
+        copiado = "LINK COPIED!",
+        mudar_cor_menu = "CHANGE MENU COLOR - ",
+        mudar_idioma = "CHANGE LANGUAGE: "
+    }
+}
+
+local IdiomaAtual = "Português"
+
+local CentroTela = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
+local CorAtualFOV = Cores[1]
+local CorAtualESPName = Cores[1]
+local CorAtualESPTracer = Cores[1]
+local CorAtualESPBox = Cores[1]
+
+-- CONFIGURAÇÕES
+local FOV_Tamanho = 150
+local AimbotAtivo = false
+local PotenciaAimbot = 0.3
+local RainbowTimer = 0
+
+local ESPNameAtivo = false
+local ESPTracerAtivo = false
+local ESPBoxAtivo = false
+local VelocidadePadrao = 16
+local PuloPadrao = 7.2
+local Desenhos = {}
+local CorMenuAtual = "Preto"
+local LinkDiscord = "https://discord.gg/Tmp8eymuF"
+
+-- ATUALIZA CENTRO SE TELA MUDAR
+Camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+    CentroTela = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
+end)
+
+-- INTERFACE PRINCIPAL
+local UI = Instance.new("ScreenGui")
+UI.Name = "KassianoHubBetaV1"
+UI.ResetOnSpawn = false
+UI.Parent = LocalPlayer:WaitForChild("PlayerGui")
+UI.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+-- 📌 BOTÃO DE MINIMIZAR/ABRIR (MAIOR AGORA)
+local BotaoMinimizar = Instance.new("TextButton")
+BotaoMinimizar.Size = UDim2.new(0, 60, 0, 60) -- Tamanho aumentado
+BotaoMinimizar.Position = UDim2.new(0.5, -30, 0.5, -30)
+BotaoMinimizar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+BotaoMinimizar.BorderSizePixel = 0
+BotaoMinimizar.Active = true
+BotaoMinimizar.Draggable = true
+BotaoMinimizar.Visible = false
+BotaoMinimizar.Text = ""
+BotaoMinimizar.Parent = UI
+
+local CornerMinimizar = Instance.new("UICorner")
+CornerMinimizar.CornerRadius = UDim.new(0.5, 0)
+CornerMinimizar.Parent = BotaoMinimizar
+
+local EstrelaMinimizar = Instance.new("TextLabel")
+EstrelaMinimizar.Size = UDim2.new(1, 0, 1, 0)
+EstrelaMinimizar.BackgroundTransparency = 1
+EstrelaMinimizar.Text = "★"
+EstrelaMinimizar.Font = Enum.Font.GothamBold
+EstrelaMinimizar.TextSize = 36
+EstrelaMinimizar.TextColor3 = Color3.new(1, 1, 1)
+EstrelaMinimizar.AnchorPoint = Vector2.new(0.5, 0.5)
+EstrelaMinimizar.Position = UDim2.new(0.5, 0, 0.5, 0)
+EstrelaMinimizar.TextXAlignment = Enum.TextXAlignment.Center
+EstrelaMinimizar.TextYAlignment = Enum.TextYAlignment.Center
+EstrelaMinimizar.Parent = BotaoMinimizar
+
+BotaoMinimizar.MouseButton1Click:Connect(function()
+    MainFrame.Visible = true
+    BotaoMinimizar.Visible = false
+end)
+
+-- 📌 PAINEL PRINCIPAL
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 360, 0, 300)
+MainFrame.Position = UDim2.new(0.5, -180, 0.5, -150)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Visible = true
+MainFrame.Parent = UI
+
+local CornerMain = Instance.new("UICorner")
+CornerMain.CornerRadius = UDim.new(0.06, 0)
+CornerMain.Parent = MainFrame
+
+-- 🏷️ TÍTULO
+local Titulo = Instance.new("TextLabel")
+Titulo.Name = "TituloHub"
+Titulo.Size = UDim2.new(0, 260, 0, 28)
+Titulo.Position = UDim2.new(0.5, -130, 0, 6)
+Titulo.BackgroundTransparency = 1
+Titulo.Text = Idiomas[IdiomaAtual].titulo
+Titulo.Font = Enum.Font.GothamBold
+Titulo.TextSize = 17
+Titulo.TextStrokeTransparency = 0.7
+Titulo.TextStrokeColor3 = Color3.new(0,0,0)
+Titulo.TextColor3 = Color3.new(1,1,1)
+Titulo.Parent = MainFrame
+
+task.spawn(function()
+    local tempo = 0
+    while task.wait(0.03) do
+        tempo = tempo + 0.01
+        Titulo.TextColor3 = Color3.fromHSV(tempo % 1, 1, 1)
+    end
+end)
+
+-- ⭐ ESTRELAS NAS PONTAS
+local function CriarEstrelaGiratoria(Posicao)
+    local EstrelaContainer = Instance.new("Frame")
+    EstrelaContainer.Size = UDim2.new(0, 24, 0, 24)
+    EstrelaContainer.Position = Posicao
+    EstrelaContainer.BackgroundTransparency = 1
+    EstrelaContainer.AnchorPoint = Vector2.new(0.5, 0.5)
+    EstrelaContainer.Parent = MainFrame
+
+    local Estrela = Instance.new("TextLabel")
+    Estrela.Size = UDim2.new(1, 0, 1, 0)
+    Estrela.BackgroundTransparency = 1
+    Estrela.Text = "★"
+    Estrela.Font = Enum.Font.GothamBold
+    Estrela.TextSize = 24
+    Estrela.TextColor3 = Color3.new(1, 1, 1)
+    Estrela.AnchorPoint = Vector2.new(0.5, 0.5)
+    Estrela.Position = UDim2.new(0.5, 0, 0.5, 0)
+    Estrela.Parent = EstrelaContainer
+
+    task.spawn(function()
+        local rotacao = 0
+        while task.wait(0.02) do
+            rotacao = rotacao + 1
+            EstrelaContainer.Rotation = rotacao % 360
+        end
+    end)
+    return Estrela
+end
+
+CriarEstrelaGiratoria(UDim2.new(0, 10, 0, 10))
+CriarEstrelaGiratoria(UDim2.new(1, -10, 0, 10))
+CriarEstrelaGiratoria(UDim2.new(0, 10, 1, -10))
+CriarEstrelaGiratoria(UDim2.new(1, -10, 1, -10))
+
+-- 🟢 BOTÃO FECHAR
+local FecharBtn = Instance.new("TextButton")
+FecharBtn.Size = UDim2.new(0, 26, 0, 26)
+FecharBtn.Position = UDim2.new(1, -34, 0, 6)
+FecharBtn.BackgroundColor3 = Color3.new(1, 1, 1)
+FecharBtn.BorderSizePixel = 0
+FecharBtn.Text = "X"
+FecharBtn.Font = Enum.Font.GothamBold
+FecharBtn.TextSize = 15
+FecharBtn.TextColor3 = Color3.new(0, 0, 0)
+FecharBtn.ZIndex = 10
+FecharBtn.Parent = MainFrame
+
+local CornerFechar = Instance.new("UICorner")
+CornerFechar.CornerRadius = UDim.new(0.35, 0)
+CornerFechar.Parent = FecharBtn
+
+-- ⚙️ SISTEMA DE FECHAR/ABRIR
+FecharBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = false
+    BotaoMinimizar.Visible = true
+end)
+
+UIS.InputBegan:Connect(function(Input, Processed)
+    if Processed then return end
+    if Input.KeyCode == Enum.KeyCode.Insert then
+        local visivel = MainFrame.Visible
+        MainFrame.Visible = not visivel
+        BotaoMinimizar.Visible = visivel
+    end
+end)
+
+-- 📌 MENU LATERAL
+local MenuLateral = Instance.new("Frame")
+MenuLateral.Size = UDim2.new(0, 100, 1, -38)
+MenuLateral.Position = UDim2.new(0, 0, 0, 38)
+MenuLateral.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+MenuLateral.BorderSizePixel = 0
+MenuLateral.Parent = MainFrame
+
+-- 📌 CONTEÚDO COM ROLAGEM
+local ConteudoScroll = Instance.new("ScrollingFrame")
+ConteudoScroll.Size = UDim2.new(1, -100, 1, -38)
+ConteudoScroll.Position = UDim2.new(0, 100, 0, 38)
+ConteudoScroll.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+ConteudoScroll.BorderSizePixel = 0
+ConteudoScroll.ScrollBarThickness = 5
+ConteudoScroll.ScrollBarImageColor3 = Color3.fromRGB(70, 70, 70)
+ConteudoScroll.CanvasSize = UDim2.new(0, 0, 0, 480)
+ConteudoScroll.Parent = MainFrame
+
+local ConteudoFrame = Instance.new("Frame")
+ConteudoFrame.Size = UDim2.new(1, -10, 0, 480)
+ConteudoFrame.Position = UDim2.new(0, 5, 0, 0)
+ConteudoFrame.BackgroundTransparency = 1
+ConteudoFrame.Parent = ConteudoScroll
+
+-- FUNÇÕES DE CRIAÇÃO
+local function CriarBotaoMenu(Nome, PosY)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(1, -10, 0, 30)
+    Btn.Position = UDim2.new(0, 5, 0, PosY)
+    Btn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Btn.BorderSizePixel = 0
+    Btn.Text = Nome
+    Btn.TextColor3 = Color3.new(1,1,1)
+    Btn.Font = Enum.Font.GothamBold
+    Btn.TextSize = 12
+    Btn.Parent = MenuLateral
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0.15, 0)
+    Corner.Parent = Btn
+    return Btn
+end
+
+local AimbotBtn = CriarBotaoMenu(Idiomas[IdiomaAtual].aimbot, 10)
+local ESPBtn = CriarBotaoMenu(Idiomas[IdiomaAtual].esp, 48)
+local LocalPlayerBtn = CriarBotaoMenu(Idiomas[IdiomaAtual].localplayer, 86)
+local InformacoesBtn = CriarBotaoMenu(Idiomas[IdiomaAtual].informacoes, 124)
+
+local function LimparConteudo()
+    for _,v in pairs(ConteudoFrame:GetChildren()) do if v:IsA("GuiObject") then v:Destroy() end end
+end
+
+local function CriarBotaoAba(Nome, PosY)
+    local Btn = Instance.new("TextButton")
+    Btn.Size = UDim2.new(0, 230, 0, 34)
+    Btn.Position = UDim2.new(0.5, -115, 0, PosY)
+    Btn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    Btn.BorderSizePixel = 0
+    Btn.Text = Nome
+    Btn.TextColor3 = Color3.new(1,1,1)
+    Btn.Font = Enum.Font.Gotham
+    Btn.TextSize = 13
+    Btn.Parent = ConteudoFrame
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0.18, 0)
+    Corner.Parent = Btn
+    return Btn
+end
+
+local function CriarInput(Texto, PosY)
+    local Input = Instance.new("TextBox")
+    Input.Size = UDim2.new(0, 230, 0, 34)
+    Input.Position = UDim2.new(0.5, -115, 0, PosY)
+    Input.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    Input.BorderSizePixel = 0
+    Input.Text = Texto
+    Input.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Input.Font = Enum.Font.Gotham
+    Input.TextSize = 13
+    Input.ClearTextOnFocus = true
+    Input.Parent = ConteudoFrame
+
+    local Corner = Instance.new("UICorner")
+    Corner.CornerRadius = UDim.new(0.18, 0)
+    Corner.Parent = Input
+    return Input
+end
+
+-- 🎯 VERIFICAR SE INIMIGO ESTÁ VISÍVEL
+local function IsPlayerVisible(player)
+    if not player or not player.Character then return false end
+    local head = player.Character:FindFirstChild("Head")
+    if not head then return false end
+    
+    local origin = Camera.CFrame.Position
+    local target = head.Position
+    
+    local raycastParams = RaycastParams.new()
+    raycastParams.FilterDescendantsInstances = {LocalPlayer.Character}
+    raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+    
+    local ray = workspace:Raycast(origin, target - origin, raycastParams)
+    return not ray or ray.Instance:IsDescendantOf(player.Character)
+end
+
+-- 🎯 ABA AIMBOT
+AimbotBtn.MouseButton1Click:Connect(function()
+    LimparConteudo()
+    ConteudoScroll.CanvasSize = UDim2.new(0, 0, 0, 260)
+
+    local AtivarFOV = CriarBotaoAba(AimbotAtivo and Idiomas[IdiomaAtual].desativar or Idiomas[IdiomaAtual].ativar, 20)
+    local FOVInput = CriarInput(Idiomas[IdiomaAtual].tamanho_fov..FOV_Tamanho, 62)
+    local PotenciaInput = CriarInput(Idiomas[IdiomaAtual].potencia..PotenciaAimbot.." (0.1 - 1.0)", 104)
+    local MudarCorFOV = CriarBotaoAba(Idiomas[IdiomaAtual].mudar_cor..CorAtualFOV.Nome, 146)
+
+    local FOVCircle = Drawing.new("Circle")
+    FOVCircle.Thickness = 2
+    FOVCircle.Filled = false
+    FOVCircle.NumSides = 80
+    FOVCircle.Transparency = CorAtualFOV.Nome == "Transparente Escuro" and 0.7 or 0.5
+    FOVCircle.Visible = AimbotAtivo
+    FOVCircle.Radius = FOV_Tamanho
+    FOVCircle.Color = CorAtualFOV.Nome == "Arco-Iris" and Color3.fromRGB(255,0,0) or CorAtualFOV.Cor
+
+    AtivarFOV.MouseButton1Click:Connect(function()
+        AimbotAtivo = not AimbotAtivo
+        FOVCircle.Visible = AimbotAtivo
+        AtivarFOV.Text = AimbotAtivo and Idiomas[IdiomaAtual].desativar or Idiomas[IdiomaAtual].ativar
+    end)
+
+    FOVInput.FocusLost:Connect(function(enter)
+        if enter then
+            local novo = tonumber(FOVInput.Text)
+            if novo then
+                FOV_Tamanho = math.clamp(novo, 30, 350)
+                FOVCircle.Radius = FOV_Tamanho
+                FOVInput.Text = Idiomas[IdiomaAtual].tamanho_fov..FOV_Tamanho
+            end
+        end
+    end)
+
+    PotenciaInput.FocusLost:Connect(function(enter)
+        if enter then
+            local novaPot = tonumber(PotenciaInput.Text)
+            if novaPot then
+                PotenciaAimbot = math.clamp(novaPot, 0.1, 1.0)
+                PotenciaInput.Text = Idiomas[IdiomaAtual].potencia..PotenciaAimbot
+            end
+        end
+    end)
+
+    MudarCorFOV.MouseButton1Click:Connect(function()
+        for i,c in ipairs(Cores) do
+            if c.Nome == CorAtualFOV.Nome then
+                CorAtualFOV = Cores[i+1] or Cores[1]
+                break
+            end
+        end
+        FOVCircle.Transparency = CorAtualFOV.Nome == "Transparente Escuro" and 0.7 or 0.5
+        MudarCorFOV.Text = Idiomas[IdiomaAtual].mudar_cor..CorAtualFOV.Nome
+    end)
+
+    RunService.RenderStepped:Connect(function()
+        if not AimbotAtivo then return end
+
+        FOVCircle.Position = CentroTela
+
+        if CorAtualFOV.Nome == "Arco-Iris" then
+            RainbowTimer = RainbowTimer + 0.02
+            FOVCircle.Color = Color3.fromHSV(RainbowTimer % 1, 1, 1)
+        else
+            FOVCircle.Color = CorAtualFOV.Cor
+        end
+
+        local closestHead = nil
+        local menorDist = FOV_Tamanho
+
+        for _, player in ipairs(Players:GetPlayers()) do
+            if player ~= LocalPlayer and player.Character then
+                local head = player.Character:FindFirstChild("Head")
+                local hum = player.Character:FindFirstChild("Humanoid")
+                if head and hum and hum.Health > 0 and IsPlayerVisible(player) then
+                    local telaPos, visivel = Camera:WorldToViewportPoint(head.Position)
+                    if visivel then
+                        local dist = (Vector2.new(telaPos.X, telaPos.Y) - CentroTela).Magnitude
+                        if dist < menorDist then
+                            menorDist = dist
+                            closestHead = head
+                        end
+                    end
+                end
+            end
+        end
+
+        if closestHead then
+            local direcao = (closestHead.Position - Camera.CFrame.Position).Unit
+            local novaDirecao = Camera.CFrame.LookVector:Lerp(direcao, PotenciaAimbot)
+            Camera.CFrame = CFrame.new(Camera.CFrame.Position, Camera.CFrame.Position + novaDirecao)
+        end
+    end)
+end)
+
+-- 👁️ ABA ESP
+ESPBtn.MouseButton1Click:Connect(function()
+    LimparConteudo()
+    ConteudoScroll.CanvasSize = UDim2.new(0, 0, 0, 300)
+
+    local AtivarESPName = CriarBotaoAba(ESPNameAtivo and "DESATIVAR NAME" or Idiomas[IdiomaAtual].nome_esp, 20)
+    local MudarCorESPName = CriarBotaoAba(Idiomas[IdiomaAtual].mudar_cor..CorAtualESPName.Nome, 62)
+    local AtivarESPTracer = CriarBotaoAba(ESPTracerAtivo and "DESATIVAR TRACER" or Idiomas[IdiomaAtual].traco_esp, 104)
+    local MudarCorESPTracer = CriarBotaoAba(Idiomas[IdiomaAtual].mudar_cor..CorAtualESPTracer.Nome, 146)
+    local AtivarESPBox = CriarBotaoAba(ESPBoxAtivo and "DESATIVAR BOX" or Idiomas[IdiomaAtual].caixa_esp, 188)
+    local MudarCorESPBox = CriarBotaoAba(Idiomas[IdiomaAtual].mudar_cor..CorAtualESPBox.Nome, 230)
+
+    AtivarESPName.MouseButton1Click:Connect(function()
+        ESPNameAtivo = not ESPNameAtivo
+        AtivarESPName.Text = ESPNameAtivo and "DESATIVAR NAME" or Idiomas[IdiomaAtual].nome_esp
+        if not ESPNameAtivo then for _,d in pairs(Desenhos) do if d.Tipo == "Nome" then d.Objeto.Visible = false end end end
+    end)
+
+    MudarCorESPName.MouseButton1Click:Connect(function()
+        for i,c in ipairs(Cores) do if c.Nome==CorAtualESPName.Nome then CorAtualESPName=Cores[i+1]or Cores[1]break end end
+        MudarCorESPName.Text = Idiomas[IdiomaAtual].mudar_cor..CorAtualESPName.Nome
+    end)
+
+    AtivarESPTracer.MouseButton1Click:Connect(function()
+        ESPTracerAtivo = not ESPTracerAtivo
+        AtivarESPTracer.Text = ESPTracerAtivo and "DESATIVAR TRACER" or Idiomas[IdiomaAtual].traco_esp
+        if not ESPTracerAtivo then for _,d in pairs(Desenhos) do if d.Tipo == "Tracer" then d.Objeto.Visible = false end end end
+    end)
+
+    MudarCorESPTracer.MouseButton1Click:Connect(function()
+        for i,c in ipairs(Cores) do if c.Nome==CorAtualESPTracer.Nome then CorAtualESPTracer=Cores[i+1]or Cores[1]break end end
+        MudarCorESPTracer.Text = Idiomas[IdiomaAtual].mudar_cor..CorAtualESPTracer.Nome
+    end)
+
+    AtivarESPBox.MouseButton1Click:Connect(function()
+        ESPBoxAtivo = not ESPBoxAtivo
+        AtivarESPBox.Text = ESPBoxAtivo and "DESATIVAR BOX" or Idiomas[IdiomaAtual].caixa_esp
+        if not ESPBoxAtivo then for _,d in pairs(Desenhos) do if d.Tipo == "Box" then d.Objeto.Visible = false end end end
+    end)
+
+    MudarCorESPBox.MouseButton1Click:Connect(function()
+        for i,c in ipairs(Cores) do if c.Nome==CorAtualESPBox.Nome then CorAtualESPBox=Cores[i+1]or Cores[1]break end end
+        MudarCorESPBox.Text = Idiomas[IdiomaAtual].mudar_cor..CorAtualESPBox.Nome
+    end)
+
+    RunService.RenderStepped:Connect(function()
+        local jogadoresAtuais = {}
+        for _,plr in ipairs(Players:GetPlayers()) do
+            if plr ~= LocalPlayer then
+                jogadoresAtuais[plr.Name] = true
+                if plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") and plr.Character:FindFirstChild("Humanoid") and plr.Character.Humanoid.Health > 0 then
+                    local hrp = plr.Character.HumanoidRootPart
+                    local posTela, vis = Camera:WorldToViewportPoint(hrp.Position)
+                    if vis then
+                        if ESPNameAtivo then
+                            if not Desenhos[plr.Name.."N"] then Desenhos[plr.Name.."N"] = {Objeto = Drawing.new("Text"), Tipo = "Nome"} Desenhos[plr.Name.."N"].Objeto.Size = 12 Desenhos[plr.Name.."N"].Objeto.Outline = true Desenhos[plr.Name.."N"].Objeto.Center = true end
+                            local d = Desenhos[plr.Name.."N"].Objeto
+                            d.Visible = true d.Position = Vector2.new(posTela.X, posTela.Y - 30) d.Text = plr.Name
+                            d.Color = CorAtualESPName.Nome == "Arco-Iris" and Color3.fromHSV(RainbowTimer % 1,1,1) or CorAtualESPName.Cor
+                        elseif Desenhos[plr.Name.."N"] then Desenhos[plr.Name.."N"].Objeto.Visible = false end
+
+                        if ESPTracerAtivo then
+                            if not Desenhos[plr.Name.."T"] then Desenhos[plr.Name.."T"] = {Objeto = Drawing.new("Line"), Tipo = "Tracer"} Desenhos[plr.Name.."T"].Objeto.Thickness = 1.3 end
+                            local d = Desenhos[plr.Name.."T"].Objeto
+                            d.Visible = true d.From = Vector2.new(CentroTela.X, Camera.ViewportSize.Y) d.To = Vector2.new(posTela.X, posTela.Y)
+                            d.Color = CorAtualESPTracer.Nome == "Arco-Iris" and Color3.fromHSV(RainbowTimer % 1,1,1) or CorAtualESPTracer.Cor
+                        elseif Desenhos[plr.Name.."T"] then Desenhos[plr.Name.."T"].Objeto.Visible = false end
+
+                        if ESPBoxAtivo then
+                            if not Desenhos[plr.Name.."B"] then Desenhos[plr.Name.."B"] = {Objeto = Drawing.new("Square"), Tipo = "Box"} Desenhos[plr.Name.."B"].Objeto.Thickness = 1.1 Desenhos[plr.Name.."B"].Objeto.Filled = false end
+                            local d = Desenhos[plr.Name.."B"].Objeto
+                            d.Visible = true local tam = Vector2.new(2000 / posTela.Z, 2700 / posTela.Z) d.Size = tam d.Position = Vector2.new(posTela.X - tam.X/2, posTela.Y - tam.Y/2)
+                            d.Color = CorAtualESPBox.Nome == "Arco-Iris" and Color3.fromHSV(RainbowTimer % 1,1,1) or CorAtualESPBox.Cor
+                        elseif Desenhos[plr.Name.."B"] then Desenhos[plr.Name.."B"].Objeto.Visible = false end
+                    else
+                        for _,tipo in pairs({"N","T","B"}) do if Desenhos[plr.Name..tipo] then Desenhos[plr.Name..tipo].Objeto.Visible = false end end
+                    end
+                else
+                    for _,tipo in pairs({"N","T","B"}) do if Desenhos[plr.Name..tipo] then Desenhos[plr.Name..tipo].Objeto.Visible = false end end
+                end
+            end
+        end
+        for chave, dado in pairs(Desenhos) do if not jogadoresAtuais[chave:sub(1, -2)] then dado.Objeto:Remove() Desenhos[chave] = nil end end
+    end)
+end)
+
+-- 🏃 LOCAL PLAYER
+LocalPlayerBtn.MouseButton1Click:Connect(function()
+    LimparConteudo()
+    ConteudoScroll.CanvasSize = UDim2.new(0, 0, 0, 240)
+
+    local personagem = LocalPlayer.Character
+    if personagem and personagem:FindFirstChild("Humanoid") then
+        VelocidadePadrao = personagem.Humanoid.WalkSpeed
+        PuloPadrao = personagem.Humanoid.JumpPower
+    end
+
+    local VelInput = CriarInput(Idiomas[IdiomaAtual].velocidade..VelocidadePadrao, 25)
+    local PuloInput = CriarInput(Idiomas[IdiomaAtual].pulo..PuloPadrao, 75)
+    
+    local BotaoVelNormal = CriarBotaoAba(Idiomas[IdiomaAtual].normal_vel, 125)
+    local BotaoPuloNormal = CriarBotaoAba(Idiomas[IdiomaAtual].normal_pulo, 175)
+
+    VelInput.FocusLost:Connect(function(e)
+        if e then 
+            local v=tonumber(VelInput.Text) 
+            if v and LocalPlayer.Character then 
+                LocalPlayer.Character.Humanoid.WalkSpeed=v 
+                VelInput.Text=Idiomas[IdiomaAtual].velocidade..v 
+            end 
+        end
+    end)
+
+    PuloInput.FocusLost:Connect(function(e)
+        if e then 
+            local p=tonumber(PuloInput.Text) 
+            if p and LocalPlayer.Character then 
+                LocalPlayer.Character.Humanoid.JumpPower=p 
+                PuloInput.Text=Idiomas[IdiomaAtual].pulo..p 
+            end 
+        end
+    end)
+
+    BotaoVelNormal.MouseButton1Click:Connect(function()
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.WalkSpeed = 16
+            VelInput.Text = Idiomas[IdiomaAtual].velocidade..16
+        end
+    end)
+
+    BotaoPuloNormal.MouseButton1Click:Connect(function()
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+            LocalPlayer.Character.Humanoid.JumpPower = 7.2
+            PuloInput.Text = Idiomas[IdiomaAtual].pulo..7.2
+        end
+    end)
+end)
+
+-- ℹ️ INFORMAÇÕES COM SISTEMA DE IDIOMA
+InformacoesBtn.MouseButton1Click:Connect(function()
+    LimparConteudo()
+    ConteudoScroll.CanvasSize = UDim2.new(0, 0, 0, 220)
+
+    local Criador = Instance.new("TextLabel")
+    Criador.Size=UDim2.new(0,220,0,32)
+    Criador.Position=UDim2.new(0.5,-110,0,20)
+    Criador.BackgroundTransparency=1
+    Criador.Text=Idiomas[IdiomaAtual].criador
+    Criador.TextColor3 = CorMenuAtual == "Preto" and Color3.new(1,1,1) or Color3.new(0,0,0)
+    Criador.Font=Enum.Font.GothamBold
+    Criador.TextSize=15
+    Criador.Parent=ConteudoFrame
+
+    local Copiar = CriarBotaoAba(Idiomas[IdiomaAtual].copiar_discord, 65)
+    Copiar.MouseButton1Click:Connect(function()
+        setclipboard(LinkDiscord)
+        Copiar.Text = Idiomas[IdiomaAtual].copiado
+        task.wait(2)
+        Copiar.Text = Idiomas[IdiomaAtual].copiar_discord
+    end)
+
+    local MudarCorMenu = CriarBotaoAba(Idiomas[IdiomaAtual].mudar_cor_menu..CorMenuAtual, 110)
+    MudarCorMenu.MouseButton1Click:Connect(function()
+        if CorMenuAtual == "Preto" then
+            MainFrame.BackgroundColor3 = Color3.fromRGB(240, 240, 240)
+            MenuLateral.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+            ConteudoScroll.BackgroundColor3 = Color3.fromRGB(230, 230, 230)
+            BotaoMinimizar.BackgroundColor3 = Color3.fromRGB(240, 240, 240)
+            EstrelaMinimizar.TextColor3 = Color3.new(0,0,0)
+            FecharBtn.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+            FecharBtn.TextColor3 = Color3.new(1,1,1)
+            CorMenuAtual = "Branco"
+        else
+            MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+            MenuLateral.BackgroundColor3 = Color3.fromRGB(22, 22, 22)
+            ConteudoScroll.BackgroundColor3 = Color3.fromRGB(18, 18, 18)
+            BotaoMinimizar.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+            EstrelaMinimizar.TextColor3 = Color3.new(1,1,1)
+            FecharBtn.BackgroundColor3 = Color3.fromRGB(255,255,255)
+            FecharBtn.TextColor3 = Color3.new(0,0,0)
+            CorMenuAtual = "Preto"
+        end
+        MudarCorMenu.Text = Idiomas[IdiomaAtual].mudar_cor_menu..CorMenuAtual
+    end)
+
+    -- NOVO BOTÃO DE IDIOMA
+    local MudarIdioma = CriarBotaoAba(Idiomas[IdiomaAtual].mudar_idioma..IdiomaAtual, 155)
+    MudarIdioma.MouseButton1Click:Connect(function()
+        local listaIdiomas = {"Português", "Español", "English"}
+        for i, nome in ipairs(listaIdiomas) do
+            if nome == IdiomaAtual then
+                IdiomaAtual = listaIdiomas[i+1] or listaIdiomas[1]
+                break
+            end
+        end
+        MudarIdioma.Text = Idiomas[IdiomaAtual].mudar_idioma..IdiomaAtual
+        Titulo.Text = Idiomas[IdiomaAtual].titulo
+        AimbotBtn.Text = Idiomas[IdiomaAtual].aimbot
+        ESPBtn.Text = Idiomas[IdiomaAtual].esp
+        LocalPlayerBtn.Text = Idiomas[IdiomaAtual].localplayer
+        InformacoesBtn.Text = Idiomas[IdiomaAtual].informacoes
+        Criador.Text = Idiomas[IdiomaAtual].criador
+    end)
+end)
